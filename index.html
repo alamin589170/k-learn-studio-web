@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K-Learn Studio Web</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="logo">K</div><div><h1>K-Learn Studio</h1><p>বাংলা ভাষীদের জন্য কোরিয়ান শেখা</p></div></div>
+  <nav>
+    <button data-tab="home" class="active">হোম</button>
+    <button data-tab="vocab">শব্দ</button>
+    <button data-tab="cards">ফ্ল্যাশকার্ড</button>
+    <button data-tab="conj">Conjugation</button>
+    <button data-tab="books">বই</button>
+    <button data-tab="notices">নোটিশ</button>
+  </nav>
+</header>
+<main>
+<section id="home" class="tab active">
+  <div class="hero"><h2>কোরিয়ান শেখা এখন ব্রাউজারেই</h2><p id="stats">শব্দ লোড হচ্ছে…</p>
+  <div class="actions"><button onclick="go('vocab')">শব্দ খুঁজুন</button><button onclick="go('cards')">ফ্ল্যাশকার্ড শুরু করুন</button><button onclick="go('books')">বই দেখুন</button></div></div>
+  <div class="grid3">
+    <div class="card"><h3>শব্দভাণ্ডার</h3><p>কোরিয়ান, বাংলা উচ্চারণ ও অর্থসহ শব্দ খুঁজুন।</p></div>
+    <div class="card"><h3>3D ফ্ল্যাশকার্ড</h3><p>কার্ড উল্টে অর্থ আর উদাহরণ দেখুন।</p></div>
+    <div class="card"><h3>Verb Conjugation</h3><p>ক্রিয়ার নানা রূপ উদাহরণসহ দেখুন।</p></div>
+  </div>
+</section>
+<section id="vocab" class="tab">
+  <div class="bar"><input id="q" placeholder="কোরিয়ান / বাংলা / English লিখে খুঁজুন"><span id="count"></span></div>
+  <div id="wordList" class="list"></div>
+</section>
+<section id="cards" class="tab">
+  <div class="flashwrap"><div id="flash" class="flash"><div class="face front"><div id="fKo"></div><small>উল্টাতে চাপুন</small></div><div class="face back"><div id="fBn"></div><div id="fPron"></div><div id="fEx"></div></div></div>
+  <div class="actions"><button onclick="prevCard()">আগের</button><button onclick="speak(cur().ko)">শুনুন</button><button onclick="nextCard()">পরের</button><button onclick="shuffle()">এলোমেলো</button></div></div>
+</section>
+<section id="conj" class="tab">
+  <div class="bar"><input id="cq" placeholder="যেমন: 가다 / যাওয়া / 맛있다"><button onclick="conjugate()">দেখুন</button></div>
+  <div id="conjOut"></div>
+</section>
+<section id="books" class="tab"><div id="bookGrid" class="books"></div></section>
+<section id="notices" class="tab"><div id="noticeList" class="list"></div></section>
+</main>
+<footer>K-Learn Studio Web • Android অ্যাপের আলাদা web version</footer>
+<script src="app.js"></script>
+</body></html>
