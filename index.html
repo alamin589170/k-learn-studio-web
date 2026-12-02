@@ -7,41 +7,49 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<div class="bg"></div>
 <header class="top">
-  <div class="brand"><div class="logo">K</div><div><h1>K-Learn Studio</h1><p>বাংলা ভাষীদের জন্য কোরিয়ান শেখা</p></div></div>
+  <div class="brand"><div class="logo">K</div><div><h1>K-Learn Studio</h1><p>MD Alamin Shagor • বাংলা ভাষীদের জন্য কোরিয়ান</p></div></div>
   <nav>
     <button data-tab="home" class="active">হোম</button>
-    <button data-tab="vocab">শব্দ</button>
-    <button data-tab="cards">ফ্ল্যাশকার্ড</button>
-    <button data-tab="conj">Conjugation</button>
-    <button data-tab="books">বই</button>
+    <button data-tab="vocab">শব্দভাণ্ডার</button>
+    <button data-tab="cards">3D ফ্ল্যাশকার্ড</button>
+    <button data-tab="conj">Verb Conjugation</button>
+    <button data-tab="books">লাইব্রেরি</button>
     <button data-tab="notices">নোটিশ</button>
   </nav>
 </header>
 <main>
 <section id="home" class="tab active">
-  <div class="hero"><h2>কোরিয়ান শেখা এখন ব্রাউজারেই</h2><p id="stats">শব্দ লোড হচ্ছে…</p>
-  <div class="actions"><button onclick="go('vocab')">শব্দ খুঁজুন</button><button onclick="go('cards')">ফ্ল্যাশকার্ড শুরু করুন</button><button onclick="go('books')">বই দেখুন</button></div></div>
-  <div class="grid3">
-    <div class="card"><h3>শব্দভাণ্ডার</h3><p>কোরিয়ান, বাংলা উচ্চারণ ও অর্থসহ শব্দ খুঁজুন।</p></div>
-    <div class="card"><h3>3D ফ্ল্যাশকার্ড</h3><p>কার্ড উল্টে অর্থ আর উদাহরণ দেখুন।</p></div>
-    <div class="card"><h3>Verb Conjugation</h3><p>ক্রিয়ার নানা রূপ উদাহরণসহ দেখুন।</p></div>
+  <div class="hero">
+    <div>
+      <span class="chip">EPS TOPIK • বাংলা মাধ্যম</span>
+      <h2>কোরিয়ান শেখা এখন আরও স্মার্টভাবে</h2>
+      <p id="stats">শব্দ লোড হচ্ছে…</p>
+      <div class="actions"><button class="primary" onclick="go('vocab')">শব্দ খুঁজুন</button><button onclick="go('cards')">ফ্ল্যাশকার্ড শুরু করুন</button><button onclick="go('books')">PDF বই দেখুন</button></div>
+    </div>
+    <div class="wordday"><small>আজকের শব্দ</small><div id="dayKo">—</div><div id="dayBn"></div><button onclick="speak(document.getElementById('dayKo').textContent)">শুনুন</button></div>
+  </div>
+  <div class="noticebox"><div class="nhead">নোটিশ বোর্ড</div><div class="ticker"><div id="ticker">নোটিশ লোড হচ্ছে…</div></div></div>
+  <div class="tiles">
+    <button class="tile t1" onclick="go('vocab')"><span>文A</span><b>শব্দভাণ্ডার</b><small>উচ্চারণ ও অর্থসহ শব্দ</small></button>
+    <button class="tile t2" onclick="go('conj')"><span>⇄</span><b>Verb Conjugation</b><small>ক্রিয়ার সব রূপ</small></button>
+    <button class="tile t3" onclick="go('cards')"><span>▣</span><b>3D ফ্ল্যাশকার্ড</b><small>সোয়াইপ করে শিখুন</small></button>
+    <button class="tile t4" onclick="go('books')"><span>▤</span><b>লাইব্রেরি</b><small>PDF বই ডাউনলোড</small></button>
   </div>
 </section>
 <section id="vocab" class="tab">
-  <div class="bar"><input id="q" placeholder="কোরিয়ান / বাংলা / English লিখে খুঁজুন"><span id="count"></span></div>
-  <div id="wordList" class="list"></div>
+  <div class="panel"><h2>শব্দভাণ্ডার</h2><div class="bar"><input id="q" placeholder="কোরিয়ান / বাংলা / English লিখে খুঁজুন"><span id="count"></span></div><div id="wordList" class="list"></div></div>
 </section>
 <section id="cards" class="tab">
-  <div class="flashwrap"><div id="flash" class="flash"><div class="face front"><div id="fKo"></div><small>উল্টাতে চাপুন</small></div><div class="face back"><div id="fBn"></div><div id="fPron"></div><div id="fEx"></div></div></div>
-  <div class="actions"><button onclick="prevCard()">আগের</button><button onclick="speak(cur().ko)">শুনুন</button><button onclick="nextCard()">পরের</button><button onclick="shuffle()">এলোমেলো</button></div></div>
+  <div class="panel center"><h2>3D ফ্ল্যাশকার্ড</h2><div class="flashwrap"><div id="flash" class="flash"><div class="face front"><div id="fKo"></div><small>উল্টাতে চাপুন</small></div><div class="face back"><div id="fBn"></div><div id="fPron"></div><div id="fEx"></div></div></div>
+  <div class="actions center"><button onclick="prevCard()">আগের</button><button class="primary" onclick="speak(cur().ko)">শুনুন</button><button onclick="nextCard()">পরের</button><button onclick="shuffle()">এলোমেলো</button></div></div></div>
 </section>
 <section id="conj" class="tab">
-  <div class="bar"><input id="cq" placeholder="যেমন: 가다 / যাওয়া / 맛있다"><button onclick="conjugate()">দেখুন</button></div>
-  <div id="conjOut"></div>
+  <div class="panel"><h2>Verb Conjugation</h2><div class="bar"><input id="cq" placeholder="যেমন: 가다 / যাওয়া / 맛있다"><button class="primary" onclick="conjugate()">দেখুন</button></div><div id="conjOut"></div></div>
 </section>
-<section id="books" class="tab"><div id="bookGrid" class="books"></div></section>
-<section id="notices" class="tab"><div id="noticeList" class="list"></div></section>
+<section id="books" class="tab"><div class="panel"><h2>লাইব্রেরি (PDF বই)</h2><div id="bookGrid" class="books"></div></div></section>
+<section id="notices" class="tab"><div class="panel"><h2>BOESL নোটিশ</h2><div id="noticeList" class="list"></div></div></section>
 </main>
 <footer>K-Learn Studio Web • Android অ্যাপের আলাদা web version</footer>
 <script src="app.js"></script>
