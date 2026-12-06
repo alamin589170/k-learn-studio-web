@@ -125,10 +125,18 @@ async function loadNotices(){try{let r=await fetch(RAW+'notices.json');let d=awa
  try{let r=await fetch(RAW+'facebook.json');let d=await r.json();setTicker('tickerFb',(d.posts||[]).map(p=>p.t).filter(Boolean).join('   •   ')||'ফেসবুক নোটিশ পাওয়া যায়নি।');}catch(e){setTicker('tickerFb','ফেসবুক নোটিশ লোড হয়নি।');}}
 async function loadConv(){try{let r=await fetch(RAW+'conversations.json');let d=await r.json();let topics=d.topics||[];
   $('convBody').innerHTML=topics.length?topics.map(t=>`<details><summary>${esc(t.title)}${t.sub?' — '+esc(t.sub):''}</summary>${(t.lines||[]).map(l=>`<div class="line"><span class="ko">${esc(l.ko)}</span> <button class="speakbtn" onclick="speakKo('${esc(l.ko)}')">শুনুন</button><div class="pron">${esc(l.pron||pronBnKo(l.ko))}</div><div class="bn">${esc(l.bn)}</div></div>`).join('')}</details>`).join(''):'<p class="hint">শীঘ্রই আসছে। ইন্টারনেট চালু থাকলে নতুন কথাবার্তা নিজে থেকেই এখানে আসবে।</p>';}catch(e){$('convBody').innerHTML='<p class="hint">লোড হয়নি।</p>';}}
-async function loadBooks(){try{let r=await fetch(RAW+'catalog.json');let c=await r.json();
- $('bookGrid').innerHTML=(c.books||[]).map(b=>{let drive=b.drive||'';let id=(drive.match(/[-\w]{20,}/)||[])[0];let href=drive.startsWith('http')?drive:'https://drive.google.com/file/d/'+drive+'/view';
-  let img=b.cover&&b.cover!=='drive'?b.cover:(id?`https://drive.google.com/thumbnail?id=${id}&sz=w500`:'');
-  return `<div class="book">${img?`<img src="${img}" onerror="this.style.display='none'">`:''}<div><a href="${href}" target="_blank">${esc(b.title)}</a><p>PDF পড়তে চাপুন</p></div></div>`;}).join('');}catch(e){$('bookGrid').innerHTML='<p class="hint">বই লোড হয়নি।</p>';}}
+const CAT_NAMES={'EPS-TOPIK Book Old and new':'EPS-TOPIK বই (পুরনো ও নতুন)','Basic book':'বেসিক বই','Grammar':'গ্রামার বই','ভোকাবুলারি':'ভোকাবুলারি','মডেল টেস্ট':'মডেল টেস্ট','SKILL TEST':'SKILL TEST','TRAINING BOOK AUDIO FILE 너도 나도':'TRAINING BOOK AUDIO FILE 너도 나도'};
+let bookFilter='সব';
+function bookCard(b){let drive=b.drive||'';let id=(drive.match(/[-\w]{20,}/)||[])[0];let href=drive.startsWith('http')?drive:'https://drive.google.com/file/d/'+drive+'/view';
+ let img=b.cover&&b.cover!=='drive'?b.cover:(id?`https://drive.google.com/thumbnail?id=${id}&sz=w500`:'');
+ return `<div class="book">${img?`<img src="${img}" onerror="this.style.display='none'">`:''}<div><a href="${href}" target="_blank">${esc(b.title)}</a><p>PDF পড়তে চাপুন</p></div></div>`;}
+function renderBooks(books){let cats=[];books.forEach(b=>{let k=b.category||'অন্যান্য';if(!cats.includes(k))cats.push(k);});
+ $('bookCats').innerHTML=['সব',...cats].map(k=>`<button class="catchip${bookFilter===k?' on':''}" onclick="setBookFilter('${esc(k)}')">${esc(k==='সব'?'সব বই':(CAT_NAMES[k]||k))}</button>`).join('');
+ let show=bookFilter==='সব'?cats:[bookFilter];
+ $('bookGrid').innerHTML=show.map(k=>{let list=books.filter(b=>(b.category||'অন্যান্য')===k);
+  return `<h3 class="cathead">${esc(CAT_NAMES[k]||k)} <span>(${list.length.toLocaleString('bn-BD')}টি)</span></h3><div class="books">${list.map(bookCard).join('')}</div>`;}).join('')||'<p class="hint">বই পাওয়া যায়নি।</p>';}
+function setBookFilter(k){bookFilter=k;renderBooks(window._books||[]);}
+async function loadBooks(){try{let r=await fetch(RAW+'catalog.json');let c=await r.json();window._books=c.books||[];renderBooks(window._books);}catch(e){$('bookGrid').innerHTML='<p class="hint">বই লোড হয়নি।</p>';}}
 
 fetch('words.json').then(r=>r.json()).then(d=>{words=d.map(a=>({ko:a[0],pron:pronBnKo(a[0]),bn:a[1],en:a[2],ex:a[3],examples:(a[4]||[]).map(e=>({ko:e[0],bn:e[1],pron:pronBnKo(e[0])}))}));
  let withEx=words.filter(w=>w.examples&&w.examples.length).length;
