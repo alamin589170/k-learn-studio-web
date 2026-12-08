@@ -18,6 +18,7 @@
   var params = new URLSearchParams(window.location.search);
   var token = params.get("token");
   var otp = params.get("otp");
+  var gemini = params.get("gemini");
   var exp = params.get("exp");
   var msg = document.getElementById("msg");
   var link = document.getElementById("open");
@@ -29,6 +30,7 @@
   var parts = [];
   if (token) { parts.push("token=" + encodeURIComponent(token)); }
   if (otp) { parts.push("otp=" + encodeURIComponent(otp)); }
+  if (gemini) { parts.push("gemini=" + encodeURIComponent(gemini)); }
   if (exp) { parts.push("exp=" + encodeURIComponent(exp)); }
   var target = "rxupload://setup?" + parts.join("&");
   link.href = target;
