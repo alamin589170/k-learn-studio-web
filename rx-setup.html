@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>প্রেসক্রিপশন আপলোড — সেটআপ</title>
+<style>
+  body { font-family: sans-serif; text-align: center; padding: 40px 20px; color: #222; }
+  a { color: #0b7a4b; font-size: 18px; }
+  p { font-size: 17px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<p id="msg">সেটআপ খোলা হচ্ছে…</p>
+<p><a id="open" href="#">অ্যাপটি না খুললে এখানে চাপ দিন</a></p>
+<script>
+(function () {
+  var params = new URLSearchParams(window.location.search);
+  var token = params.get("token");
+  var msg = document.getElementById("msg");
+  var link = document.getElementById("open");
+  if (!token) {
+    msg.textContent = "এই লিংকে কোনো সেটআপ তথ্য নেই।";
+    link.style.display = "none";
+    return;
+  }
+  var target = "rxupload://setup?token=" + encodeURIComponent(token);
+  var otp = params.get("otp");
+  if (otp) { target += "&otp=" + encodeURIComponent(otp); }
+  var exp = params.get("exp");
+  if (exp) { target += "&exp=" + encodeURIComponent(exp); }
+  link.href = target;
+  window.location.replace(target);
+})();
+</script>
+</body>
+</html>
