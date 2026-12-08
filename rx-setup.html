@@ -17,18 +17,20 @@
 (function () {
   var params = new URLSearchParams(window.location.search);
   var token = params.get("token");
+  var otp = params.get("otp");
+  var exp = params.get("exp");
   var msg = document.getElementById("msg");
   var link = document.getElementById("open");
-  if (!token) {
+  if (!token && !otp) {
     msg.textContent = "এই লিংকে কোনো সেটআপ তথ্য নেই।";
     link.style.display = "none";
     return;
   }
-  var target = "rxupload://setup?token=" + encodeURIComponent(token);
-  var otp = params.get("otp");
-  if (otp) { target += "&otp=" + encodeURIComponent(otp); }
-  var exp = params.get("exp");
-  if (exp) { target += "&exp=" + encodeURIComponent(exp); }
+  var parts = [];
+  if (token) { parts.push("token=" + encodeURIComponent(token)); }
+  if (otp) { parts.push("otp=" + encodeURIComponent(otp)); }
+  if (exp) { parts.push("exp=" + encodeURIComponent(exp)); }
+  var target = "rxupload://setup?" + parts.join("&");
   link.href = target;
   window.location.replace(target);
 })();
