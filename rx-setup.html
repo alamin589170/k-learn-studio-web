@@ -6,13 +6,18 @@
 <title>প্রেসক্রিপশন আপলোড — সেটআপ</title>
 <style>
   body { font-family: sans-serif; text-align: center; padding: 40px 20px; color: #222; }
-  a { color: #0b7a4b; font-size: 18px; }
+  h1 { font-size: 22px; margin-bottom: 8px; }
   p { font-size: 17px; line-height: 1.6; }
+  a.btn { display: inline-block; background: #0b7a4b; color: #fff; font-size: 20px; font-weight: bold; padding: 18px 28px; border-radius: 12px; text-decoration: none; margin-top: 24px; }
+  a.btn:active { background: #095c39; }
+  .note { font-size: 15px; color: #555; margin-top: 20px; }
 </style>
 </head>
 <body>
-<p id="msg">সেটআপ খোলা হচ্ছে…</p>
-<p><a id="open" href="#">অ্যাপটি না খুললে এখানে চাপ দিন</a></p>
+<h1>প্রেসক্রিপশন আপলোড</h1>
+<p id="msg">অ্যাপটি চালু করতে নিচের বোতামে চাপ দিন।</p>
+<p><a class="btn" id="open" href="#">এপস টি একটিভ করতে ক্লিক করুন</a></p>
+<p class="note">চাপ দিলে অ্যাপটি খুলবে আর সেটআপ হয়ে যাবে। কিছু লিখতে হবে না।</p>
 <script>
 (function () {
   var params = new URLSearchParams(window.location.search);
@@ -22,15 +27,15 @@
   var exp = params.get("exp");
   var msg = document.getElementById("msg");
   var link = document.getElementById("open");
-  if (!token && !otp) {
+  if (!token && !otp && !gemini) {
     msg.textContent = "এই লিংকে কোনো সেটআপ তথ্য নেই।";
     link.style.display = "none";
     return;
   }
   var parts = [];
   if (token) { parts.push("token=" + encodeURIComponent(token)); }
-  if (otp) { parts.push("otp=" + encodeURIComponent(otp)); }
   if (gemini) { parts.push("gemini=" + encodeURIComponent(gemini)); }
+  if (otp) { parts.push("otp=" + encodeURIComponent(otp)); }
   if (exp) { parts.push("exp=" + encodeURIComponent(exp)); }
   var target = "rxupload://setup?" + parts.join("&");
   link.href = target;
