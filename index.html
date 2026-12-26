@@ -13,7 +13,7 @@
     <div class="screen">
       <div class="statusbar"><span id="clock">--:--</span><span class="sicons">▂▄▆ ▰</span></div>
       <header class="appbar">
-        <div class="brand"><div class="logo">K</div><div><h1>K-Learn Studio</h1><p>বাংলা ভাষীদের জন্য কোরিয়ান</p></div></div>
+        <div class="brand"><div class="logo">K</div><div><h1>K-Learn Studio</h1><p>বাংলা ভাষীদের জন্য কোরিয়ান · v2.0.27</p></div></div>
         <button class="langpill" onclick="go('translator')">বাংলা → 한국어</button>
       </header>
 
@@ -38,7 +38,9 @@
             <button class="tile t3" onclick="go('conj')"><span>⇄</span><b>Verb Conjugation</b><small>ক্রিয়ার রূপ</small></button>
             <button class="tile t4" onclick="go('translator')"><span>🎙</span><b>অনুবাদক</b><small>বাংলা ⇄ কোরিয়ান</small></button>
             <button class="tile t5" onclick="go('conv')"><span>💬</span><b>দৈনন্দিন কথাবার্তা</b><small>কর্মক্ষেত্র, বাজার, হাসপাতাল</small></button>
-            <button class="tile t6" onclick="go('books')"><span>▤</span><b>বইয়ের সংগ্রহ</b><small>PDF বই পড়ুন</small></button>
+            <button class="tile t6" onclick="go('books')"><span>▤</span><b>বইয়ের সংগ্রহ</b><small>৯২টি PDF বই, কভারসহ</small></button>
+            <button class="tile t2" onclick="go('quiz');startQuiz()"><span>?</span><b>কুইজ ও টেস্ট</b><small>শব্দ দিয়ে ১০ প্রশ্নের কুইজ</small></button>
+            <button class="tile t3" onclick="go('books')"><span>🎧</span><b>EPS ও KIIP বই</b><small>বাংলা অনুবাদ ও অডিও অ্যাপে</small></button>
           </div>
         </section>
 
@@ -80,6 +82,11 @@
         <section id="conv" class="screen-page">
           <h2>দৈনন্দিন কথাবার্তা</h2>
           <div id="convBody"><p class="hint">লোড হচ্ছে…</p></div>
+        </section>
+
+        <section id="quiz" class="screen-page">
+          <h2>কুইজ ও টেস্ট</h2>
+          <div id="quizBody"><p class="hint">লোড হচ্ছে…</p></div>
         </section>
 
         <section id="books" class="screen-page">

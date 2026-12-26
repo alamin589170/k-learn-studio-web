@@ -129,17 +129,35 @@ const CAT_NAMES={'EPS-TOPIK Book Old and new':'EPS-TOPIK বই (পুরনো
 let bookFilter='সব';
 function bookCard(b){let drive=b.drive||'';let id=(drive.match(/[-\w]{20,}/)||[])[0];let href=drive.startsWith('http')?drive:'https://drive.google.com/file/d/'+drive+'/view';
  let img=b.cover&&b.cover!=='drive'?b.cover:(id?`https://drive.google.com/thumbnail?id=${id}&sz=w500`:'');
- return `<div class="book">${img?`<img src="${img}" onerror="this.style.display='none'">`:''}<div><a href="${href}" target="_blank">${esc(b.title)}</a><p>PDF পড়তে চাপুন</p></div></div>`;}
+ let imgTag=img?(img.endsWith('.b64')?`<img data-b64="${img}" loading="lazy" decoding="async" alt="">`:`<img src="${img}" loading="lazy" decoding="async" alt="" onerror="this.style.display='none'">`):'';
+ return `<div class="book">${imgTag}<div><a href="${href}" target="_blank" rel="noopener">${esc(b.title)}</a><p>PDF পড়তে চাপুন</p></div></div>`;}
+async function hydrateB64Covers(){for(let el of document.querySelectorAll('img[data-b64]')){try{let r=await fetch(el.dataset.b64);let t=(await r.text()).replace(/\s/g,'');el.src='data:image/jpeg;base64,'+t;el.removeAttribute('data-b64');}catch(e){el.style.display='none';}}}
 function renderBooks(books){let cats=[];books.forEach(b=>{let k=b.category||'অন্যান্য';if(!cats.includes(k))cats.push(k);});
  $('bookCats').innerHTML=['সব',...cats].map(k=>`<button class="catchip${bookFilter===k?' on':''}" onclick="setBookFilter('${esc(k)}')">${esc(k==='সব'?'সব বই':(CAT_NAMES[k]||k))}</button>`).join('');
  let show=bookFilter==='সব'?cats:[bookFilter];
  $('bookGrid').innerHTML=show.map(k=>{let list=books.filter(b=>(b.category||'অন্যান্য')===k);
   return `<h3 class="cathead">${esc(CAT_NAMES[k]||k)} <span>(${list.length.toLocaleString('bn-BD')}টি)</span></h3><div class="books">${list.map(bookCard).join('')}</div>`;}).join('')||'<p class="hint">বই পাওয়া যায়নি।</p>';}
-function setBookFilter(k){bookFilter=k;renderBooks(window._books||[]);}
-async function loadBooks(){try{let r=await fetch(RAW+'catalog.json');let c=await r.json();window._books=c.books||[];renderBooks(window._books);}catch(e){$('bookGrid').innerHTML='<p class="hint">বই লোড হয়নি।</p>';}}
+function setBookFilter(k){bookFilter=k;renderBooks(window._books||[]);hydrateB64Covers();}
+async function loadBooks(){try{let r=await fetch(RAW+'catalog.json');let c=await r.json();window._books=c.books||[];renderBooks(window._books);hydrateB64Covers();}catch(e){$('bookGrid').innerHTML='<p class="hint">বই লোড হয়নি।</p>';}}
 
 fetch('words.json').then(r=>r.json()).then(d=>{words=d.map(a=>({ko:a[0],pron:pronBnKo(a[0]),bn:a[1],en:a[2],ex:a[3],examples:(a[4]||[]).map(e=>({ko:e[0],bn:e[1],pron:pronBnKo(e[0])}))}));
  let withEx=words.filter(w=>w.examples&&w.examples.length).length;
  $('stats').textContent=words.length.toLocaleString('bn-BD')+'টি শব্দ • '+withEx.toLocaleString('bn-BD')+'টি শব্দে অভিধানের উদাহরণ';
  let dw=words[new Date().getDate()*37%words.length];$('dayKo').textContent=dw.ko;$('dayBn').textContent=dw.pron+' • '+dw.bn;
  renderWords(words);showCard();loadNotices();loadConv();loadBooks();});
+
+/* ---- Quiz (web) ---- */
+let quizQ=[],quizI=0,quizScore=0;
+function startQuiz(){if(!words.length){$('quizBody').innerHTML='<p class="hint">শব্দ লোড হচ্ছে…</p>';return;}
+ let pool=words.filter(w=>w.ko&&w.bn);quizQ=[];quizI=0;quizScore=0;
+ for(let i=0;i<10;i++){let w=pool[Math.floor(Math.random()*pool.length)];let opts=[w];
+  while(opts.length<4){let o=pool[Math.floor(Math.random()*pool.length)];if(!opts.includes(o))opts.push(o);}
+  opts.sort(()=>Math.random()-.5);quizQ.push({w,opts,koFirst:i%2===0});}
+ showQuiz();}
+function showQuiz(){if(quizI>=quizQ.length){$('quizBody').innerHTML=`<div class="detail-card"><div class="ko">${quizScore} / ${quizQ.length}</div><p class="bn">কুইজ শেষ!</p><div class="row center"><button class="btn primary" onclick="startQuiz()">আবার খেলুন</button></div></div>`;return;}
+ let q=quizQ[quizI];
+ $('quizBody').innerHTML=`<p class="qhead">প্রশ্ন ${quizI+1} / ${quizQ.length} · স্কোর: ${quizScore}</p><div class="detail-card"><div class="ko">${esc(q.koFirst?q.w.ko:q.w.bn)}</div><p class="bn">${q.koFirst?'এই কোরিয়ান শব্দের বাংলা অর্থ কোনটি?':'এই বাংলা অর্থের কোরিয়ান শব্দ কোনটি?'}</p></div>${q.opts.map(o=>`<button class="qopt" onclick="answerQuiz(this,'${esc(o.ko)}')">${esc(q.koFirst?o.bn:o.ko)}</button>`).join('')}`;}
+function answerQuiz(btn,ko){let q=quizQ[quizI];let ok=ko===q.w.ko;if(ok)quizScore++;
+ document.querySelectorAll('.qopt').forEach(b=>{b.disabled=true;});
+ btn.classList.add(ok?'right':'wrong');
+ setTimeout(()=>{quizI++;showQuiz();},700);}
