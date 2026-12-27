@@ -127,16 +127,23 @@ async function loadConv(){try{let r=await fetch(RAW+'conversations.json');let d=
   $('convBody').innerHTML=topics.length?topics.map(t=>`<details><summary>${esc(t.title)}${t.sub?' — '+esc(t.sub):''}</summary>${(t.lines||[]).map(l=>`<div class="line"><span class="ko">${esc(l.ko)}</span> <button class="speakbtn" onclick="speakKo('${esc(l.ko)}')">শুনুন</button><div class="pron">${esc(l.pron||pronBnKo(l.ko))}</div><div class="bn">${esc(l.bn)}</div></div>`).join('')}</details>`).join(''):'<p class="hint">শীঘ্রই আসছে। ইন্টারনেট চালু থাকলে নতুন কথাবার্তা নিজে থেকেই এখানে আসবে।</p>';}catch(e){$('convBody').innerHTML='<p class="hint">লোড হয়নি।</p>';}}
 const CAT_NAMES={'EPS-TOPIK Book Old and new':'EPS-TOPIK বই (পুরনো ও নতুন)','Basic book':'বেসিক বই','Grammar':'গ্রামার বই','ভোকাবুলারি':'ভোকাবুলারি','মডেল টেস্ট':'মডেল টেস্ট','SKILL TEST':'SKILL TEST','TRAINING BOOK AUDIO FILE 너도 나도':'TRAINING BOOK AUDIO FILE 너도 나도'};
 let bookFilter='সব';
-function bookCard(b){let drive=b.drive||'';let id=(drive.match(/[-\w]{20,}/)||[])[0];let href=drive.startsWith('http')?drive:'https://drive.google.com/file/d/'+drive+'/view';
+function bookCard(b,i){let drive=b.drive||'';let id=(drive.match(/[-\w]{20,}/)||[])[0];
  let img=b.cover&&b.cover!=='drive'?b.cover:(id?`https://drive.google.com/thumbnail?id=${id}&sz=w500`:'');
- let imgTag=img?(img.endsWith('.b64')?`<img data-b64="${img}" loading="lazy" decoding="async" alt="">`:`<img src="${img}" loading="lazy" decoding="async" alt="" onerror="this.style.display='none'">`):'';
- return `<div class="book">${imgTag}<div><a href="${href}" target="_blank" rel="noopener">${esc(b.title)}</a><p>PDF পড়তে চাপুন</p></div></div>`;}
+ let imgTag=img?(img.endsWith('.b64')?`<img data-b64="${img}" loading="lazy" decoding="async" alt="">`:`<img src="${img}" loading="lazy" decoding="async" alt="" onerror="this.style.display='none'">`):'<span class="book-noimg">📖</span>';
+ return `<button class="book" onclick="openBook(${i})">${imgTag}<span class="book-title">${esc(b.title)}</span><span class="book-read">▶ ওয়েবেই পড়ুন</span></button>`;}
+function openBook(i){let b=(window._books||[])[i];if(!b)return;let id=((b.drive||'').match(/[-\w]{20,}/)||[])[0];if(!id)return;
+ $('readerTitle').textContent=b.title;$('readerLoading').style.display='flex';
+ $('readerFrame').src='https://drive.google.com/file/d/'+id+'/preview';
+ $('reader').hidden=false;}
+function readerLoaded(){let f=$('readerFrame');if(f&&f.src&&f.src!=='about:blank')$('readerLoading').style.display='none';}
+function closeBook(){$('reader').hidden=true;$('readerFrame').src='about:blank';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('reader').hidden)closeBook();});
 async function hydrateB64Covers(){for(let el of document.querySelectorAll('img[data-b64]')){try{let r=await fetch(el.dataset.b64);let t=(await r.text()).replace(/\s/g,'');el.src='data:image/jpeg;base64,'+t;el.removeAttribute('data-b64');}catch(e){el.style.display='none';}}}
 function renderBooks(books){let cats=[];books.forEach(b=>{let k=b.category||'অন্যান্য';if(!cats.includes(k))cats.push(k);});
  $('bookCats').innerHTML=['সব',...cats].map(k=>`<button class="catchip${bookFilter===k?' on':''}" onclick="setBookFilter('${esc(k)}')">${esc(k==='সব'?'সব বই':(CAT_NAMES[k]||k))}</button>`).join('');
  let show=bookFilter==='সব'?cats:[bookFilter];
  $('bookGrid').innerHTML=show.map(k=>{let list=books.filter(b=>(b.category||'অন্যান্য')===k);
-  return `<h3 class="cathead">${esc(CAT_NAMES[k]||k)} <span>(${list.length.toLocaleString('bn-BD')}টি)</span></h3><div class="books">${list.map(bookCard).join('')}</div>`;}).join('')||'<p class="hint">বই পাওয়া যায়নি।</p>';}
+  return `<h3 class="cathead">${esc(CAT_NAMES[k]||k)} <span>(${list.length.toLocaleString('bn-BD')}টি)</span></h3><div class="books">${list.map(b=>bookCard(b,books.indexOf(b))).join('')}</div>`;}).join('')||'<p class="hint">বই পাওয়া যায়নি।</p>';}
 function setBookFilter(k){bookFilter=k;renderBooks(window._books||[]);hydrateB64Covers();}
 async function loadBooks(){try{let r=await fetch(RAW+'catalog.json');let c=await r.json();window._books=c.books||[];renderBooks(window._books);hydrateB64Covers();}catch(e){$('bookGrid').innerHTML='<p class="hint">বই লোড হয়নি।</p>';}}
 
