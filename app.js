@@ -133,7 +133,7 @@ function bookCard(b,i){let drive=b.drive||'';let id=(drive.match(/[-\w]{20,}/)||
  return `<button class="book" onclick="openBook(${i})">${imgTag}<span class="book-title">${esc(b.title)}</span><span class="book-read">▶ ওয়েবেই পড়ুন</span></button>`;}
 function openBook(i){let b=(window._books||[])[i];if(!b)return;let id=((b.drive||'').match(/[-\w]{20,}/)||[])[0];if(!id)return;
  $('readerTitle').textContent=b.title;$('readerLoading').style.display='flex';
- $('readerFrame').src='https://drive.google.com/file/d/'+id+'/preview';
+ $('readerFrame').src='https://drive.google.com/viewerng/viewer?embedded=true&url='+encodeURIComponent('https://drive.google.com/uc?id='+id+'&export=download');
  $('reader').hidden=false;}
 function readerLoaded(){let f=$('readerFrame');if(f&&f.src&&f.src!=='about:blank')$('readerLoading').style.display='none';}
 function closeBook(){$('reader').hidden=true;$('readerFrame').src='about:blank';}
