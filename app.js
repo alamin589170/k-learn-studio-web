@@ -130,21 +130,13 @@ let bookFilter='সব';
 function bookCard(b,i){let drive=b.drive||'';let id=(drive.match(/[-\w]{20,}/)||[])[0];
  let img=b.cover&&b.cover!=='drive'?b.cover:(id?`https://drive.google.com/thumbnail?id=${id}&sz=w500`:'');
  let imgTag=img?(img.endsWith('.b64')?`<img data-b64="${img}" loading="lazy" decoding="async" alt="">`:`<img src="${img}" loading="lazy" decoding="async" alt="" onerror="this.style.display='none'">`):'<span class="book-noimg">📖</span>';
- return `<button class="book" onclick="openBook(${i})">${imgTag}<span class="book-title">${esc(b.title)}</span><span class="book-read">▶ ওয়েবেই পড়ুন</span></button>`;}
-function openBook(i){let b=(window._books||[])[i];if(!b)return;let id=((b.drive||'').match(/[-\w]{20,}/)||[])[0];if(!id)return;
- $('readerTitle').textContent=b.title;$('readerLoading').style.display='flex';
- $('readerFrame').src='https://drive.google.com/viewerng/viewer?embedded=true&url='+encodeURIComponent('https://drive.google.com/uc?id='+id+'&export=download');
- $('reader').hidden=false;}
-function readerLoaded(){let f=$('readerFrame');if(f&&f.src&&f.src!=='about:blank')$('readerLoading').style.display='none';}
-function closeBook(){$('reader').hidden=true;$('readerFrame').src='about:blank';}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('reader').hidden)closeBook();});
-async function hydrateB64Covers(){for(let el of document.querySelectorAll('img[data-b64]')){try{let r=await fetch(el.dataset.b64);let t=(await r.text()).replace(/\s/g,'');el.src='data:image/jpeg;base64,'+t;el.removeAttribute('data-b64');}catch(e){el.style.display='none';}}}
-function renderBooks(books){let cats=[];books.forEach(b=>{let k=b.category||'অন্যান্য';if(!cats.includes(k))cats.push(k);});
- $('bookCats').innerHTML=['সব',...cats].map(k=>`<button class="catchip${bookFilter===k?' on':''}" onclick="setBookFilter('${esc(k)}')">${esc(k==='সব'?'সব বই':(CAT_NAMES[k]||k))}</button>`).join('');
- let show=bookFilter==='সব'?cats:[bookFilter];
- $('bookGrid').innerHTML=show.map(k=>{let list=books.filter(b=>(b.category||'অন্যান্য')===k);
-  return `<h3 class="cathead">${esc(CAT_NAMES[k]||k)} <span>(${list.length.toLocaleString('bn-BD')}টি)</span></h3><div class="books">${list.map(b=>bookCard(b,books.indexOf(b))).join('')}</div>`;}).join('')||'<p class="hint">বই পাওয়া যায়নি।</p>';}
-function setBookFilter(k){bookFilter=k;renderBooks(window._books||[]);hydrateB64Covers();}
+ return `<button class="book" onclick="openBook(${i})">${imgTag}<span class="book-title">${esc(b.title)}</span><span class="book-read">📖 অ্যাপে পড়ুন</span></button>`;}
+function openBook(i){let b=(window._books||[])[i];if(!b)return;
+ $('bookModalText').textContent='“'+b.title+'” বইটি পড়তে K-Learn Studio অ্যাপ ডাউনলোড করুন — সম্পূর্ণ ফ্রি। ওয়েবে শুধু কভার দেখা যাবে।';
+ $('bookModal').hidden=false;}
+function closeBookModal(){$('bookModal').hidden=true;}
+function readerLoaded(){}
+function closeBook(){closeBookModal();}
 async function loadBooks(){try{let r=await fetch(RAW+'catalog.json');let c=await r.json();window._books=c.books||[];renderBooks(window._books);hydrateB64Covers();}catch(e){$('bookGrid').innerHTML='<p class="hint">বই লোড হয়নি।</p>';}}
 
 fetch('words.json').then(r=>r.json()).then(d=>{words=d.map(a=>({ko:a[0],pron:pronBnKo(a[0]),bn:a[1],en:a[2],ex:a[3],examples:(a[4]||[]).map(e=>({ko:e[0],bn:e[1],pron:pronBnKo(e[0])}))}));
@@ -168,3 +160,5 @@ function answerQuiz(btn,ko){let q=quizQ[quizI];let ok=ko===q.w.ko;if(ok)quizScor
  document.querySelectorAll('.qopt').forEach(b=>{b.disabled=true;});
  btn.classList.add(ok?'right':'wrong');
  setTimeout(()=>{quizI++;showQuiz();},700);}
+
+fetch('https://raw.githubusercontent.com/alamin589170/k-learn-studio/main/assets/seoul-wallpaper.jpg.b64').then(r=>r.text()).then(t=>{let bin=atob(t.replace(/\s/g,''));let bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);let url=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));document.querySelector('.screen').style.setProperty('--seoul','url('+url+')');}).catch(()=>{});

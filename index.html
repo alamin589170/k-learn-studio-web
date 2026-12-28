@@ -38,7 +38,7 @@
             <button class="tile t3" onclick="go('conj')"><span>⇄</span><b>Verb Conjugation</b><small>ক্রিয়ার রূপ</small></button>
             <button class="tile t4" onclick="go('translator')"><span>🎙</span><b>অনুবাদক</b><small>বাংলা ⇄ কোরিয়ান</small></button>
             <button class="tile t5" onclick="go('conv')"><span>💬</span><b>দৈনন্দিন কথাবার্তা</b><small>কর্মক্ষেত্র, বাজার, হাসপাতাল</small></button>
-            <button class="tile t6" onclick="go('books')"><span>▤</span><b>বইয়ের সংগ্রহ</b><small>৯০টি PDF বই, ওয়েবেই পড়ুন</small></button>
+            <button class="tile t6" onclick="go('books')"><span>▤</span><b>বইয়ের সংগ্রহ</b><small>৯০টি বইয়ের কভার দেখুন</small></button>
             <button class="tile t2" onclick="go('quiz');startQuiz()"><span>?</span><b>কুইজ ও টেস্ট</b><small>শব্দ দিয়ে ১০ প্রশ্নের কুইজ</small></button>
             <button class="tile t3" onclick="go('books')"><span>🎧</span><b>EPS ও KIIP বই</b><small>বাংলা অনুবাদ ও অডিও অ্যাপে</small></button>
           </div>
@@ -96,6 +96,14 @@
         </section>
       </main>
 
+      <div id="bookModal" class="book-modal" hidden>
+        <div class="book-modal-card">
+          <h3>📖 অ্যাপ ডাউনলোড করুন</h3>
+          <p id="bookModalText">বইটি পড়তে K-Learn Studio অ্যাপ ডাউনলোড করুন — সম্পূর্ণ ফ্রি।</p>
+          <a href="https://github.com/alamin589170/k-learn-studio/releases/download/latest/K-Learn-Studio-v2.0.40.apk">⬇ অ্যাপ ডাউনলোড করুন v2.0.40</a>
+          <button class="book-modal-close" onclick="closeBookModal()">বন্ধ করুন</button>
+        </div>
+      </div>
       <div id="reader" class="reader" hidden>
         <div class="reader-bar">
           <button class="reader-back" onclick="closeBook()" aria-label="ফিরুন">‹</button>
